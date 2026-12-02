@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v2
+        with:
+          submodules: true
 
       - name: Clean previous docs
         run: |
@@ -46,10 +48,31 @@ jobs:
         run: |
           grain doc grain/stdlib -o src/stdlib --current-version=$(grain -v)
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch playground compiler
+        run: |
+          curl -fsSL -o playground_src/scripts/grain/grainc.bc.mjs https://github.com/grain-lang/grain/releases/download/${{ github.event.inputs.tag }}/grainc.bc.mjs
+
+      - name: Update playground stdlib
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          npm install --save-exact "@grain/stdlib@${TAG#grain-v}"
+
+      - name: Build playground
+        run: |
+          npm run prepare
+          npx vite build
+
       - name: Commit updates
         run: |
           git add src/getting_grain.md
           git add src/stdlib/
+          git add package.json package-lock.json playground_src/scripts/grain/grainc.bc.mjs
           git commit -m 'chore: Update website for ${{ github.event.inputs.tag }}'
 
       - name: Push updates
