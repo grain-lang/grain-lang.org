@@ -249,6 +249,23 @@ html, body {
   top: 2px;
 }
 
+.sponsor {
+  margin: 5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  div { 
+    margin: 1rem 0;
+  }
+}
+.sponsor-logo {
+  max-width: 100%;
+  height: auto;
+  border-radius: .25rem;
+}
+
 .banner {
   display: flex;
   flex-direction: column;
